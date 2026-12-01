@@ -30,8 +30,8 @@ jobs:
       - run: docker build -t agentplat:ci .
       - name: Container starts, serves probes, runs as non-root
         run: |
-          docker run -d --name a -p 8080:8080 -e API_TOKENS='{"t":{"customer_id":"C-1","role":"customer"}}' agentplat:ci
+          docker run -d --name agentplat-ci -p 8080:8080 -e API_TOKENS='{"t":{"customer_id":"C-1","role":"customer"}}' agentplat:ci
           for i in $(seq 1 30); do curl -fsS localhost:8080/healthz && break || sleep 1; done
           curl -fsS localhost:8080/readyz
-          test "$(docker exec a id -u)" = "10001"
+          test "$(docker exec agentplat-ci id -u)" = "10001"
           curl -sS -o /dev/null -w '%{http_code}\n' -X POST localhost:8080/chat -H 'content-type: application/json' -d '{"message":"hi"}' | grep -q 401
