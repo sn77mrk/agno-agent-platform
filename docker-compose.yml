@@ -1,0 +1,23 @@
+# Local stack: the service + Qdrant server + the two stand-ins (mock LLM, core API stub).
+# Replace the mock-llm with a real OpenAI-compatible endpoint by changing LLM_BASE_URL / LLM_MODEL / LLM_API_KEY.
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.14.0
+    volumes: ["qdrant:/qdrant/storage"]
+  mock-llm:
+    build: .
+    command: ["uvicorn", "--factory", "agentplat.mockllm:create_app", "--host", "0.0.0.0", "--port", "8001"]
+  core-api:
+    build: .
+    command: ["uvicorn", "--factory", "agentplat.coreapi:create_app", "--host", "0.0.0.0", "--port", "8002"]
+  agent:
+    build: .
+    ports: ["8080:8080"]
+    depends_on: [qdrant, mock-llm, core-api]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      LLM_BASE_URL: http://mock-llm:8001/v1
+      CORE_API_URL: http://core-api:8002
+      API_TOKENS: '{"dev-token-customer":{"customer_id":"C-1","role":"customer"}}'
+volumes:
+  qdrant: {}

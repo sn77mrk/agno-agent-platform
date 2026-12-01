@@ -1,0 +1,10 @@
+# Only for OpenShift clusters (apply separately: oc apply -f deploy/k8s/openshift-route.yaml)
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: agentplat
+  namespace: agentplat
+spec:
+  to: {kind: Service, name: agentplat}
+  port: {targetPort: http}
+  tls: {termination: edge, insecureEdgeTerminationPolicy: Redirect}
